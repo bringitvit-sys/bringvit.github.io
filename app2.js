@@ -1,4 +1,4 @@
-Aconst API_URL = "https://vice-twisty-chemicals.ngrok-free.dev";
+const API_URL = "https://vice-twisty-chemicals.ngrok-free.dev";
 
 let inventory = {};
 let cart = {};
