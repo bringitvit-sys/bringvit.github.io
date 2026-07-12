@@ -179,36 +179,86 @@ function renderProducts() {
         const card = document.createElement("div");
         card.className = "product-card";
 
-        card.innerHTML = `
-            <div class="image-container">
-                <img
-                    src="${API_URL}/image/${encodeURIComponent(item.name)}"
-                >
-                <div class="discount-badge">
-                    ${discountPercent}% OFF
-                </div>
-            </div>
+        // card.innerHTML = `
+        //     <div class="image-container">
+        //         <img
+        //             src="${API_URL}/image/${encodeURIComponent(item.name)}"
+        //         >
+        //         <div class="discount-badge">
+        //             ${discountPercent}% OFF
+        //         </div>
+        //     </div>
 
-            <div class="product-info">
-                <h3>${item.name}</h3>
+        //     <div class="product-info">
+        //         <h3>${item.name}</h3>
 
-                <div class="price-box">
-                    <span class="old-price">₹${item.realPrice}</span>
-                    <span class="new-price">₹${item.soldPrice}</span>
-                </div>
+        //         <div class="price-box">
+        //             <span class="old-price">₹${item.realPrice}</span>
+        //             <span class="new-price">₹${item.soldPrice}</span>
+        //         </div>
 
-                <p class="stock">${availableStock} left</p>
+        //         <p class="stock">${availableStock} left</p>
 
-                <button
-                    class="add-btn"
-                    onclick="addToCart('${item.raw}')"
-                    ${availableStock <= 0 ? "disabled" : ""}
-                >
-                    ${availableStock <= 0 ? "Out Of Stock" : "Add To Cart"}
-                </button>
-            </div>
-        `;
+        //         <button
+        //             class="add-btn"
+        //             onclick="addToCart('${item.raw}')"
+        //             ${availableStock <= 0 ? "disabled" : ""}
+        //         >
+        //             ${availableStock <= 0 ? "Out Of Stock" : "Add To Cart"}
+        //         </button>
+        //     </div>
+        // `;
+// 1. Generate a unique ID for the image to target it after rendering
+const imgId = `img-${Math.random().toString(36).substr(2, 9)}`;
 
+card.innerHTML = `
+    <div class="image-container">
+        <img
+            id="${imgId}"
+            alt="${item.name}"
+            src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='100' height='100'><text y='50'>Loading...</text></svg>"
+        >
+        <div class="discount-badge">
+            ${discountPercent}% OFF
+        </div>
+    </div>
+
+    <div class="product-info">
+        <h3>${item.name}</h3>
+
+        <div class="price-box">
+            <span class="old-price">₹${item.realPrice}</span>
+            <span class="new-price">₹${item.soldPrice}</span>
+        </div>
+
+        <p class="stock">${availableStock} left</p>
+
+        <button
+            class="add-btn"
+            onclick="addToCart('${item.raw}')"
+            ${availableStock <= 0 ? "disabled" : ""}
+        >
+            ${availableStock <= 0 ? "Out Of Stock" : "Add To Cart"}
+        </button>
+    </div>
+`;
+
+// 2. Fetch the image asynchronously using JavaScript to inject the header
+fetch(`${API_URL}/image/${encodeURIComponent(item.name)}`, {
+    headers: {
+        "ngrok-skip-browser-warning": "true"
+    }
+})
+.then(response => response.blob())
+.then(blob => {
+    const objectURL = URL.createObjectURL(blob);
+    document.getElementById(imgId).src = objectURL;
+})
+.catch(error => {
+    console.error("Failed to load image via Ngrok proxy:", error);
+});
+
+        
         productsContainer.appendChild(card);
     });
 }
