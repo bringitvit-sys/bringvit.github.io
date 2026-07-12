@@ -1,4 +1,4 @@
-const API_URL = "https://vice-twisty-chemicals.ngrok-free.dev";
+Aconst API_URL = "https://vice-twisty-chemicals.ngrok-free.dev";
 
 let inventory = {};
 let cart = {};
@@ -107,7 +107,15 @@ function parseItem(itemKey) {
 
 async function loadInventory() {
     try {
-        const response = await fetch(`${API_URL}/list`);
+        const response = await fetch(`${API_URL}/list`, 
+                                    {
+                method: "GET",
+
+                headers: {
+                        "ngrok-skip-browser-warning": "true",
+                }
+            }
+                                    );
         inventory = await response.json();
         renderProducts();
     } catch (err) {
@@ -372,6 +380,8 @@ async function placeOrder() {
                 method: "GET",
 
                 headers: {
+                        "ngrok-skip-browser-warning": "true",
+
                     username: username,
                     password: password,
                     name: name,
@@ -445,7 +455,8 @@ async function loadProfile() {
     try {
         const res = await fetch(`${API_URL}/profile`, {
             method: "GET",
-            headers: { username, password }
+            headers: { username, password ,     "ngrok-skip-browser-warning": "true"
+}
             
         });
 
